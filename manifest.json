@@ -1,0 +1,16 @@
+{
+  "name": "NostrX — Zero-Backend Nostr Client",
+  "short_name": "NostrX",
+  "description": "Fast, zero-backend Nostr web client with transparent For You algorithm, NIP-50 hybrid search, anti-spam, Follow Packs, NIP-72 Communities, and Automation Hub.",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#000000",
+  "theme_color": "#000000",
+  "icons": [
+    {
+      "src": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 128 128'%3E%3Crect width='128' height='128' rx='28' fill='%23000000'/%3E%3Cpath d='M34 32h16l18 26 20-26h14L75 64l29 32H88L68 70 46 96H32l29-33z' fill='%231d9bf0'/%3E%3C/svg%3E",
+      "sizes": "128x128",
+      "type": "image/svg+xml"
+    }
+  ]
+}

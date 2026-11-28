@@ -1,0 +1,881 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#000000" />
+  <meta name="description" content="Zero-backend static Nostr web client with X/Twitter UI, transparent For You algorithm, NIP-50 hybrid search, Follow Packs, NIP-72 Communities, Videos, and Automation Hub." />
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 128 128'%3E%3Crect width='128' height='128' rx='28' fill='%23000000'/%3E%3Cpath d='M34 32h16l18 26 20-26h14L75 64l29 32H88L68 70 46 96H32l29-33z' fill='%231d9bf0'/%3E%3C/svg%3E" />
+  <title>NostrX — Open Nostr Client</title>
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <!-- Mobile Auto-Hiding Top App Bar (< 768px) -->
+  <header id="mobile-top-header" class="mobile-top-header">
+    <button id="btn-mobile-drawer-open" class="mobile-avatar-btn" aria-label="Open menu">
+      <img id="mob-header-avatar" class="avatar-xs" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Crect width='40' height='40' fill='%23202327'/%3E%3Ccircle cx='20' cy='15' r='7' fill='%2371767b'/%3E%3Cpath d='M8 35c2-7 8-10 12-10s10 3 12 10' fill='%2371767b'/%3E%3C/svg%3E" alt="Menu" />
+    </button>
+    <a href="#home" class="mobile-brand-center" data-view="home" aria-label="NostrX Home">
+      <svg viewBox="0 0 24 24" class="logo-svg" aria-hidden="true">
+        <path d="M4 3h4.2l4.3 6.2L17.2 3H21l-6.6 8.5L21.5 21h-4.3l-4.7-6.7L7.3 21H3.5l7-8.9L4 3z" fill="currentColor"/>
+      </svg>
+    </a>
+    <button id="btn-mobile-relays" class="icon-btn" title="Relay Controls" aria-label="Relays">
+      <span class="status-dot" id="mob-relay-dot"></span>
+    </button>
+  </header>
+
+  <!-- Mobile Slide-Out Drawer (Full Desktop Parity with SVG Icons) -->
+  <div id="mobile-drawer-backdrop" class="drawer-backdrop hidden"></div>
+  <aside id="mobile-drawer" class="mobile-drawer" aria-label="Mobile menu">
+    <div class="drawer-header">
+      <button id="btn-drawer-account" class="account-mini-card" title="Open Own Profile">
+        <img id="drawer-user-avatar" class="avatar-md" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Crect width='40' height='40' fill='%23202327'/%3E%3Ccircle cx='20' cy='15' r='7' fill='%2371767b'/%3E%3Cpath d='M8 35c2-7 8-10 12-10s10 3 12 10' fill='%2371767b'/%3E%3C/svg%3E" alt="Account" />
+        <div class="account-mini-meta">
+          <div id="drawer-user-name" class="account-name">Guest (Read-Only)</div>
+          <div id="drawer-user-handle" class="account-handle">Tap to connect</div>
+        </div>
+      </button>
+      <button id="btn-mobile-drawer-close" class="modal-close">&times;</button>
+    </div>
+    <nav class="drawer-nav">
+      <button class="drawer-item" id="btn-drawer-my-profile">
+        <svg viewBox="0 0 24 24" class="drawer-icon"><path d="M12 12a5 5 0 1 0-5-5 5 5 0 0 0 5 5zm0 2c-4.4 0-8 2.2-8 5v2h16v-2c0-2.8-3.6-5-8-5z" fill="currentColor"/></svg>
+        <span>Profile</span>
+      </button>
+      <button class="drawer-item" data-view="projects">
+        <svg viewBox="0 0 24 24" class="drawer-icon"><path d="M8.7 15.9 4.8 12l3.9-3.9L7.3 6.7 2 12l5.3 5.3 1.4-1.4zm6.6 0 3.9-3.9-3.9-3.9 1.4-1.4L22 12l-5.3 5.3-1.4-1.4z" fill="currentColor"/></svg>
+        <span>GitHub Projects</span>
+      </button>
+      <button class="drawer-item" data-view="packs">
+        <svg viewBox="0 0 24 24" class="drawer-icon"><path d="M16 11c1.66 0 2.99-1.34 2.99-3S17.66 5 16 5s-3 1.34-3 3 1.34 3 3 3zm-8 0c1.66 0 2.99-1.34 2.99-3S9.66 5 8 5 5 6.34 5 8s1.34 3 3 3zm0 2c-2.33 0-7 1.17-7 3.5V19h14v-2.5c0-2.33-4.67-3.5-7-3.5z" fill="currentColor"/></svg>
+        <span>Follow Packs</span>
+      </button>
+      <button class="drawer-item" data-view="communities">
+        <svg viewBox="0 0 24 24" class="drawer-icon"><path d="M12 2 2 7l10 5 10-5-10-5zm-10 11.5 10 5 10-5-1.6-.8L12 16.9l-8.4-4.2-1.6.8zm0 4 10 5 10-5-1.6-.8L12 20.9l-8.4-4.2-1.6.8z" fill="currentColor"/></svg>
+        <span>Communities</span>
+      </button>
+      <button class="drawer-item" data-view="algorithm">
+        <svg viewBox="0 0 24 24" class="drawer-icon"><path d="M3 17v2h6v-2H3zM3 5v2h10V5H3zm10 16v-2h8v-2h-8v-2h-2v6h2zM7 9v2H3v2h4v2h2V9H7zm14 4v-2H11v2h10zm-6-4h2V7h4V5h-4V3h-2v6z" fill="currentColor"/></svg>
+        <span>Algorithm</span>
+      </button>
+      <button class="drawer-item" data-view="automation">
+        <svg viewBox="0 0 24 24" class="drawer-icon"><path d="M13 2 3 14h7l-1 8 10-12h-7l1-8z" fill="currentColor"/></svg>
+        <span>Automation</span>
+      </button>
+      <button class="drawer-item" data-view="bookmarks">
+        <svg viewBox="0 0 24 24" class="drawer-icon"><path d="M6 3h12a1 1 0 0 1 1 1v17l-7-4-7 4V4a1 1 0 0 1 1-1z" fill="currentColor"/></svg>
+        <span>Bookmarks</span>
+      </button>
+      <button class="drawer-item" id="btn-drawer-muted">
+        <svg viewBox="0 0 24 24" class="drawer-icon"><path d="M16.5 12A4.5 4.5 0 0 0 14 7.97v2.21l2.45 2.45c.03-.2.05-.41.05-.63zm2.5 0c0 .94-.2 1.82-.54 2.64l1.51 1.51A8.796 8.796 0 0 0 21 12c0-4.28-2.99-7.86-7-8.77v2.06c2.89.86 5 3.54 5 6.71zM4.27 3 3 4.27 7.73 9H3v6h4l5 5v-6.73l4.25 4.25c-.67.52-1.42.93-2.25 1.18v2.06a8.99 8.99 0 0 0 3.69-1.81L19.73 21 21 19.73l-9-9L4.27 3zM12 4 9.91 6.09 12 8.18V4z" fill="currentColor"/></svg>
+        <span>Muted &amp; Blocked</span>
+      </button>
+      <button class="drawer-item" id="btn-drawer-relays">
+        <svg viewBox="0 0 24 24" class="drawer-icon"><path d="M12 2a10 10 0 1 0 10 10A10 10 0 0 0 12 2zm0 3a7 7 0 0 1 6.3 4H15a11.4 11.4 0 0 0-1.6-3.7A7 7 0 0 1 12 5zm-1.4.3A11.4 11.4 0 0 0 9 9H5.7A7 7 0 0 1 10.6 5.3zM5.1 11H8.7a15 15 0 0 0 0 2H5.1a7.2 7.2 0 0 1 0-2zm.6 4H9a11.4 11.4 0 0 0 1.6 3.7A7 7 0 0 1 5.7 15zm6.3 4a9.2 9.2 0 0 1-1.7-4h3.4a9.2 9.2 0 0 1-1.7 4zm1.4-.3A11.4 11.4 0 0 0 15 15h3.3a7 7 0 0 1-4.9 3.7zM15.3 13a15 15 0 0 0 0-2h3.6a7.2 7.2 0 0 1 0 2z" fill="currentColor"/></svg>
+        <span>Relays</span>
+      </button>
+      <button class="drawer-item" id="btn-drawer-account-keys">
+        <svg viewBox="0 0 24 24" class="drawer-icon"><path d="M12.65 10A5.99 5.99 0 1 0 7 18a5.97 5.97 0 0 0 5.65-4H17v4h4v-4h2v-4H12.65zM7 14a2 2 0 1 1 2-2 2 2 0 0 1-2 2z" fill="currentColor"/></svg>
+        <span>Account &amp; Keys</span>
+      </button>
+      <button class="drawer-item drawer-item-danger hidden" id="btn-drawer-logout">
+        <svg viewBox="0 0 24 24" class="drawer-icon"><path d="M17 7l-1.41 1.41L18.17 11H8v2h10.17l-2.58 2.58L17 17l5-5zM4 5h8V3H4c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h8v-2H4V5z" fill="currentColor"/></svg>
+        <span>Logout</span>
+      </button>
+    </nav>
+    <div id="drawer-pinned-communities" class="drawer-section hidden">
+      <div class="sidebar-section-label">Pinned Communities</div>
+      <div id="drawer-pinned-communities-list" class="pinned-mini-list"></div>
+    </div>
+  </aside>
+
+  <div id="app" class="app-shell">
+    <!-- Left Navigation Sidebar (Desktop) -->
+    <aside class="sidebar-left" aria-label="Primary navigation">
+      <div class="sidebar-inner">
+        <a href="#home" class="brand-logo" data-view="home" title="NostrX Home">
+          <svg viewBox="0 0 24 24" class="logo-svg" aria-hidden="true">
+            <path d="M4 3h4.2l4.3 6.2L17.2 3H21l-6.6 8.5L21.5 21h-4.3l-4.7-6.7L7.3 21H3.5l7-8.9L4 3z" fill="currentColor"/>
+          </svg>
+          <span class="brand-text">NostrX</span>
+        </a>
+
+        <nav class="nav-list">
+          <button class="nav-item active" data-view="home">
+            <svg viewBox="0 0 24 24" class="nav-icon"><path d="M12 3.2 3 10.6v10.2h6.5v-6.3h5v6.3H21V10.6L12 3.2z" fill="currentColor"/></svg>
+            <span>Home</span>
+          </button>
+          <button class="nav-item" data-view="search">
+            <svg viewBox="0 0 24 24" class="nav-icon"><path d="M10.5 3a7.5 7.5 0 1 0 4.6 13.4l4.7 4.7 1.4-1.4-4.7-4.7A7.5 7.5 0 0 0 10.5 3zm0 2a5.5 5.5 0 1 1 0 11 5.5 5.5 0 0 1 0-11z" fill="currentColor"/></svg>
+            <span>Search</span>
+          </button>
+          <button class="nav-item" data-view="videos">
+            <svg viewBox="0 0 24 24" class="nav-icon"><path d="M4 6a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6zm6 2.5v7l6-3.5-6-3.5z" fill="currentColor"/></svg>
+            <span>Videos</span>
+          </button>
+          <button class="nav-item" data-view="packs">
+            <svg viewBox="0 0 24 24" class="nav-icon"><path d="M16 11c1.66 0 2.99-1.34 2.99-3S17.66 5 16 5s-3 1.34-3 3 1.34 3 3 3zm-8 0c1.66 0 2.99-1.34 2.99-3S9.66 5 8 5 5 6.34 5 8s1.34 3 3 3zm0 2c-2.33 0-7 1.17-7 3.5V19h14v-2.5c0-2.33-4.67-3.5-7-3.5zm8 0c-.29 0-.62.02-.97.05 1.16.84 1.97 1.97 1.97 3.45V19h6v-2.5c0-2.33-4.67-3.5-7-3.5z" fill="currentColor"/></svg>
+            <span>Follow Packs</span>
+          </button>
+          <button class="nav-item" data-view="communities">
+            <svg viewBox="0 0 24 24" class="nav-icon"><path d="M12 2 2 7l10 5 10-5-10-5zm0 7.3L4.7 5.7 12 2.2l7.3 3.5L12 9.3zm-10 4.2 10 5 10-5-1.6-.8L12 16.9l-8.4-4.2-1.6.8zm0 4 10 5 10-5-1.6-.8L12 20.9l-8.4-4.2-1.6.8z" fill="currentColor"/></svg>
+            <span>Communities</span>
+          </button>
+          <button class="nav-item" data-view="algorithm">
+            <svg viewBox="0 0 24 24" class="nav-icon"><path d="M3 17v2h6v-2H3zM3 5v2h10V5H3zm10 16v-2h8v-2h-8v-2h-2v6h2zM7 9v2H3v2h4v2h2V9H7zm14 4v-2H11v2h10zm-6-4h2V7h4V5h-4V3h-2v6z" fill="currentColor"/></svg>
+            <span>Algorithm</span>
+          </button>
+          <button class="nav-item" data-view="automation">
+            <svg viewBox="0 0 24 24" class="nav-icon"><path d="M13 2 3 14h7l-1 8 10-12h-7l1-8z" fill="currentColor"/></svg>
+            <span>Automation</span>
+            <span id="auto-active-badge" class="nav-badge hidden">0</span>
+          </button>
+          <button class="nav-item" data-view="bookmarks">
+            <svg viewBox="0 0 24 24" class="nav-icon"><path d="M6 3h12a1 1 0 0 1 1 1v17l-7-4-7 4V4a1 1 0 0 1 1-1z" fill="currentColor"/></svg>
+            <span>Bookmarks</span>
+          </button>
+          <button class="nav-item" data-view="projects">
+            <svg viewBox="0 0 24 24" class="nav-icon"><path d="M8.7 15.9 4.8 12l3.9-3.9L7.3 6.7 2 12l5.3 5.3 1.4-1.4zm6.6 0 3.9-3.9-3.9-3.9 1.4-1.4L22 12l-5.3 5.3-1.4-1.4z" fill="currentColor"/></svg>
+            <span>GitHub Projects</span>
+          </button>
+        </nav>
+
+        <!-- Pinned Communities Quick List -->
+        <div id="sidebar-pinned-communities" class="sidebar-pinned hidden">
+          <div class="sidebar-section-label">Pinned Communities</div>
+          <div id="sidebar-pinned-communities-list" class="pinned-mini-list"></div>
+        </div>
+
+        <button id="btn-open-compose" class="btn-primary btn-post-big">
+          <svg viewBox="0 0 24 24" class="compose-icon-mobile"><path d="M11 11V5h2v6h6v2h-6v6h-2v-6H5v-2h6z" fill="currentColor"/></svg>
+          <span>Post</span>
+        </button>
+
+        <!-- Relay Status & Account Card -->
+        <div class="sidebar-footer">
+          <button id="btn-relay-status" class="relay-pill" title="Manage Nostr Relays">
+            <span class="status-dot" id="relay-status-dot"></span>
+            <span id="relay-status-text">Connecting relays...</span>
+          </button>
+          <div class="account-footer-row">
+            <button id="btn-account-card" class="account-mini-card" title="Open Own Profile">
+              <img id="nav-user-avatar" class="avatar-sm" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Crect width='40' height='40' fill='%23202327'/%3E%3Ccircle cx='20' cy='15' r='7' fill='%2371767b'/%3E%3Cpath d='M8 35c2-7 8-10 12-10s10 3 12 10' fill='%2371767b'/%3E%3C/svg%3E" alt="User avatar" />
+              <div class="account-mini-meta">
+                <div id="nav-user-name" class="account-name">Guest (Read-Only)</div>
+                <div id="nav-user-handle" class="account-handle">Click to connect</div>
+              </div>
+            </button>
+            <button id="btn-open-auth-modal" class="icon-btn key-pill-btn" title="Account &amp; Keys" aria-label="Account and Keys">
+              <svg viewBox="0 0 24 24" width="18" height="18"><path d="M12.65 10A5.99 5.99 0 1 0 7 18a5.97 5.97 0 0 0 5.65-4H17v4h4v-4h2v-4H12.65zM7 14a2 2 0 1 1 2-2 2 2 0 0 1-2 2z" fill="currentColor"/></svg>
+            </button>
+          </div>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Center Main Column -->
+    <main class="main-column">
+      <!-- VIEW: HOME TIMELINE -->
+      <section id="view-home" class="view-section active">
+        <header class="sticky-header">
+          <div class="header-top-row desktop-only-row">
+            <h1 class="header-title">Home</h1>
+            <div class="header-actions">
+              <button id="btn-reels-toggle" class="chip-toggle" title="Filter to Video/Reels posts only">
+                <svg viewBox="0 0 24 24" width="15" height="15"><path d="M8 5v14l11-7z" fill="currentColor"/></svg>
+                <span>Reels</span>
+              </button>
+              <button id="btn-refresh-feed" class="icon-btn" title="Refresh feed">
+                <svg viewBox="0 0 24 24" width="18" height="18"><path d="M17.65 6.35A7.96 7.96 0 0 0 12 4a8 8 0 1 0 7.75 10h-2.1A6 6 0 1 1 12 6c1.66 0 3.14.69 4.22 1.78L13 11h7V4l-2.35 2.35z" fill="currentColor"/></svg>
+              </button>
+            </div>
+          </div>
+          <div id="timeline-tabs" class="tab-bar" role="tablist">
+            <button class="tab-btn active" data-feed="foryou" role="tab">For You</button>
+            <button class="tab-btn" data-feed="following" role="tab">Following</button>
+          </div>
+        </header>
+
+        <!-- Inline Quick Composer -->
+        <div class="inline-composer" id="inline-composer">
+          <img id="composer-avatar" class="avatar-md" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Crect width='40' height='40' fill='%23202327'/%3E%3Ccircle cx='20' cy='15' r='7' fill='%2371767b'/%3E%3Cpath d='M8 35c2-7 8-10 12-10s10 3 12 10' fill='%2371767b'/%3E%3C/svg%3E" alt="You" />
+          <div class="composer-body">
+            <textarea id="inline-compose-text" dir="auto" rows="2" placeholder="What's happening on Nostr? Supports markdown ```code``` and media URLs..."></textarea>
+            <div class="composer-media-row hidden" id="inline-media-row">
+              <div class="media-attach-controls">
+                <input type="url" id="inline-media-url" placeholder="Paste image, video, or YouTube URL and click + Add..." />
+                <button type="button" id="btn-inline-add-url" class="btn-outline btn-xs">+ Add</button>
+                <label class="btn-outline btn-xs upload-file-btn" title="Upload photos or videos">
+                  <span>📁 Upload</span>
+                  <input type="file" id="inline-media-file" accept="image/*,video/*" multiple hidden />
+                </label>
+              </div>
+              <div id="inline-media-preview" class="media-preview-grid hidden"></div>
+            </div>
+            <div class="composer-toolbar">
+              <div class="composer-tools">
+                <button type="button" id="btn-toggle-media-input" class="icon-btn-accent" title="Attach Media URL or Upload File">
+                  <svg viewBox="0 0 24 24" width="18" height="18"><path d="M19 3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V5a2 2 0 0 0-2-2zm0 16H5V5h14v14zm-5.04-6.71-2.75 3.54-1.96-2.36L6.5 17h11l-3.54-4.71z" fill="currentColor"/></svg>
+                </button>
+                <button type="button" id="btn-inline-quick-upload" class="icon-btn-accent" title="Upload Photo / Video from Gallery">
+                  <svg viewBox="0 0 24 24" width="18" height="18"><path d="M9 16h6v-6h4l-7-7-7 7h4zm-4 2h14v2H5z" fill="currentColor"/></svg>
+                </button>
+                <button type="button" id="btn-insert-code" class="icon-btn-accent" title="Insert Code Block">
+                  <svg viewBox="0 0 24 24" width="18" height="18"><path d="M8.7 15.9 4.8 12l3.9-3.9L7.3 6.7 2 12l5.3 5.3 1.4-1.4zm6.6 0 3.9-3.9-3.9-3.9 1.4-1.4L22 12l-5.3 5.3-1.4-1.4z" fill="currentColor"/></svg>
+                </button>
+              </div>
+              <button type="button" id="btn-inline-publish" class="btn-primary btn-sm">Post</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Active Pack Preview Banner -->
+        <div id="pack-preview-banner" class="banner-info hidden">
+          <div>
+            <strong id="pack-preview-title">Previewing Follow Pack</strong>
+            <span id="pack-preview-count" class="muted"></span>
+          </div>
+          <div class="banner-actions">
+            <button id="btn-pack-preview-follow-all" class="btn-primary btn-xs">Follow All</button>
+            <button id="btn-pack-preview-close" class="btn-ghost btn-xs">Exit Preview</button>
+          </div>
+        </div>
+
+        <!-- Telemetry Bar -->
+        <div id="spam-telemetry-bar" class="telemetry-bar">
+          <span id="feed-status-msg">Streaming Nostr relays...</span>
+          <div class="telemetry-right">
+            <label class="inline-check-sm" title="Allow unscored random global posts in For You">
+              <input type="checkbox" id="toggle-unscored-global-inline" />
+              <span>Global</span>
+            </label>
+            <span id="spam-blocked-counter" class="spam-pill">0 spam blocked</span>
+          </div>
+        </div>
+
+        <div id="timeline-feed" class="feed-list" aria-live="polite"></div>
+      </section>
+
+      <!-- VIEW: FULL POST DETAIL / THREAD -->
+      <section id="view-post-detail" class="view-section">
+        <header class="sticky-header">
+          <div class="header-top-row">
+            <div class="header-back-group">
+              <button id="btn-post-detail-back" class="icon-btn" aria-label="Back">&larr;</button>
+              <h1 class="header-title">Post</h1>
+            </div>
+          </div>
+        </header>
+        <div id="post-detail-focused"></div>
+        <div id="post-detail-reply-box" class="inline-composer">
+          <img id="detail-reply-avatar" class="avatar-md" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Crect width='40' height='40' fill='%23202327'/%3E%3Ccircle cx='20' cy='15' r='7' fill='%2371767b'/%3E%3Cpath d='M8 35c2-7 8-10 12-10s10 3 12 10' fill='%2371767b'/%3E%3C/svg%3E" alt="You" />
+          <div class="composer-body">
+            <textarea id="detail-reply-input" rows="2" dir="auto" placeholder="Post your reply..."></textarea>
+            <div class="composer-toolbar">
+              <span class="muted small">NIP-10 threaded reply</span>
+              <button type="button" id="btn-detail-reply-submit" class="btn-primary btn-sm">Reply</button>
+            </div>
+          </div>
+        </div>
+        <div id="post-detail-replies" class="thread-replies-container"></div>
+      </section>
+
+      <!-- VIEW: FULL USER PROFILE -->
+      <section id="view-profile" class="view-section">
+        <header class="sticky-header">
+          <div class="header-top-row">
+            <div class="header-back-group">
+              <button id="btn-profile-back" class="icon-btn" aria-label="Back">&larr;</button>
+              <div>
+                <h1 class="header-title" id="profile-header-name">Profile</h1>
+                <div class="muted small" id="profile-header-sub">Nostr Account</div>
+              </div>
+            </div>
+          </div>
+        </header>
+        <div id="profile-hero"></div>
+        <div id="profile-tabs" class="tab-bar" role="tablist">
+          <button class="tab-btn active" data-profile-tab="posts">Posts</button>
+          <button class="tab-btn" data-profile-tab="replies">Replies</button>
+          <button class="tab-btn" data-profile-tab="media">Media</button>
+          <button class="tab-btn" data-profile-tab="likes">Likes</button>
+          <button class="tab-btn" data-profile-tab="projects">Projects</button>
+        </div>
+        <div id="profile-feed" class="feed-list"></div>
+      </section>
+
+      <!-- VIEW: DEDICATED VIDEOS / REELS -->
+      <section id="view-videos" class="view-section">
+        <header class="sticky-header">
+          <div class="header-top-row">
+            <h1 class="header-title">Videos &amp; Reels</h1>
+            <button id="btn-refresh-videos" class="btn-outline btn-xs">Refresh</button>
+          </div>
+        </header>
+        <div id="videos-feed" class="videos-snap-feed"></div>
+      </section>
+
+      <!-- VIEW: HYBRID SEARCH -->
+      <section id="view-search" class="view-section">
+        <header class="sticky-header">
+          <div class="header-top-row">
+            <h1 class="header-title">Hybrid Search</h1>
+            <button id="btn-pin-current-search" class="btn-outline btn-xs hidden">+ Pin as Feed Tab</button>
+          </div>
+          <form id="search-form" class="search-bar-large">
+            <input type="search" id="search-input" placeholder='Search Nostr (e.g. "Data Science" OR "Rust") — URL-immune NIP-50 + Local' autocomplete="off" />
+            <button type="submit" class="btn-primary btn-sm">Search</button>
+          </form>
+          <div class="filter-chips" id="search-filters">
+            <label class="filter-chip"><input type="radio" name="searchKind" value="notes" checked /><span>Notes (Kind 1)</span></label>
+            <label class="filter-chip"><input type="radio" name="searchKind" value="profiles" /><span>Profiles (Kind 0)</span></label>
+            <label class="filter-chip"><input type="radio" name="searchKind" value="packs" /><span>Follow Packs</span></label>
+            <label class="filter-chip"><input type="checkbox" id="filter-has-media" /><span>Has Media/Video</span></label>
+            <label class="filter-chip"><input type="checkbox" id="filter-has-code" /><span>Has Code Block</span></label>
+            <label class="filter-chip"><input type="checkbox" id="filter-wot-only" /><span>Trusted Network (WoT)</span></label>
+          </div>
+        </header>
+        <div id="search-meta-bar" class="telemetry-bar hidden">
+          <span id="search-result-count">0 results</span>
+          <span class="muted">URL-immune matching active</span>
+        </div>
+        <div id="search-results" class="feed-list">
+          <div class="empty-state">
+            <h3>Hybrid NIP-50 + Local Search</h3>
+            <p>Queries <code>wss://search.nos.today</code> simultaneously with your local event cache, deduplicates by <code>event.id</code>, and strips URLs before keyword matching.</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- VIEW: FOLLOW PACKS (NIP-51 / NIP-89) -->
+      <section id="view-packs" class="view-section">
+        <header class="sticky-header">
+          <div class="header-top-row">
+            <h1 class="header-title">Follow Packs</h1>
+            <button id="btn-open-create-pack" class="btn-primary btn-xs">+ Create Pack</button>
+          </div>
+          <div class="search-bar-large">
+            <input type="search" id="pack-search-input" placeholder="Filter or search packs by topic (AI, Rust, Tech, Open Source)..." />
+            <button id="btn-fetch-relay-packs" class="btn-outline btn-sm">Fetch Relays</button>
+          </div>
+        </header>
+        <div id="packs-container" class="cards-grid"></div>
+      </section>
+
+      <!-- VIEW: COMMUNITIES (NIP-72) -->
+      <section id="view-communities" class="view-section">
+        <header class="sticky-header">
+          <div class="header-top-row">
+            <h1 class="header-title" id="communities-header-title">Communities (NIP-72)</h1>
+            <div class="header-actions">
+              <button id="btn-community-back" class="btn-outline btn-xs hidden">&larr; All</button>
+              <button id="btn-community-new-post" class="btn-primary btn-xs hidden">+ Post</button>
+              <button id="btn-open-create-community" class="btn-primary btn-xs">+ Create Community</button>
+              <button id="btn-refresh-communities" class="btn-outline btn-xs">Discover</button>
+            </div>
+          </div>
+          <div id="communities-search-wrap" class="search-bar-large">
+            <input type="search" id="community-search-input" placeholder="Search communities by keyword or topic..." />
+          </div>
+        </header>
+        <div id="communities-directory" class="cards-grid"></div>
+        <div id="community-feed-view" class="hidden">
+          <div id="community-detail-banner" class="community-banner"></div>
+          <div id="community-feed-list" class="feed-list"></div>
+        </div>
+      </section>
+
+      <!-- VIEW: TRANSPARENT ALGORITHM EDITOR -->
+      <section id="view-algorithm" class="view-section">
+        <header class="sticky-header">
+          <div class="header-top-row">
+            <h1 class="header-title">Transparent Algorithm</h1>
+            <button id="btn-reset-algo" class="btn-outline btn-xs">Reset Defaults</button>
+          </div>
+        </header>
+
+        <div class="panel-pad">
+          <div class="info-card">
+            <h3>Ranking Formula &amp; Relevance Guard</h3>
+            <code class="formula-box">Score = KeywordWeightSum + WoTBonus + EngagementSignal - TimeDecay</code>
+            <p class="muted small">Posts in <strong>For You</strong> require <code>Score &gt; 0</code> with a positive topic match or 2nd-degree WoT. Clicking <strong>✕ Not Interested</strong> subtracts <code>-15</code> from extracted post keywords automatically.</p>
+            <label class="toggle-row">
+              <span>Include Unscored Global Posts in For You</span>
+              <span class="switch">
+                <input type="checkbox" id="toggle-unscored-global" />
+                <span class="slider"></span>
+              </span>
+            </label>
+          </div>
+
+          <div class="section-card">
+            <h3>Interest Weights (-100 to +100)</h3>
+            <form id="add-topic-form" class="inline-form">
+              <input type="text" id="new-topic-input" placeholder="Add topic/keyword (e.g. Zig, PyTorch, Privacy)..." required />
+              <input type="number" id="new-topic-weight" min="-100" max="100" value="25" class="input-num" />
+              <button type="submit" class="btn-primary btn-sm">Add</button>
+            </form>
+            <div id="algo-weights-list" class="weights-list"></div>
+          </div>
+
+          <div class="section-card">
+            <div class="section-header-row">
+              <h3>Anti-Spam &amp; Muted Words / Regex</h3>
+              <span id="spam-stats-badge" class="badge-danger">0 blocked</span>
+            </div>
+            <p class="muted small">Hard-blocks matching posts before rendering. Supports plain words or <code>/regex/i</code> patterns. Also enforces max 4 hashtags &amp; automatic clone-link quarantine.</p>
+            <form id="add-mute-form" class="inline-form">
+              <input type="text" id="new-mute-input" placeholder="Add muted word, domain, or /regex/..." required />
+              <button type="submit" class="btn-outline btn-sm">Mute</button>
+            </form>
+            <div id="muted-words-list" class="tag-cloud"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- VIEW: AUTOMATION HUB -->
+      <section id="view-automation" class="view-section">
+        <header class="sticky-header">
+          <div class="header-top-row">
+            <h1 class="header-title">Automation Hub</h1>
+            <div class="header-actions">
+              <button id="btn-export-automations" class="btn-outline btn-xs">Export JSON</button>
+            </div>
+          </div>
+        </header>
+
+        <div class="panel-pad">
+          <div class="section-card">
+            <div class="section-header-row">
+              <h3>Active Automation Rules</h3>
+              <span class="badge-live">Engine Running</span>
+            </div>
+            <div id="automation-rules-list" class="rules-list"></div>
+          </div>
+
+          <div class="section-card">
+            <h3>Add Custom Rule</h3>
+            <form id="custom-rule-form" class="rule-builder-form">
+              <input type="text" id="rule-name" placeholder="Rule Name (e.g. Auto-Bookmark Rust Guides)" required />
+              <div class="builder-row">
+                <label>IF
+                  <select id="rule-cond-type">
+                    <option value="keyword">Post contains keyword</option>
+                    <option value="score">For You score &gt;</option>
+                    <option value="author">Author pubkey / npub is</option>
+                    <option value="has_code">Post contains code block</option>
+                    <option value="has_media">Post contains media/video</option>
+                  </select>
+                </label>
+                <input type="text" id="rule-cond-value" placeholder="Value (e.g. Rust,Python or 35)" />
+              </div>
+              <div class="builder-row">
+                <label>THEN
+                  <select id="rule-action-type">
+                    <option value="bookmark">Auto-Bookmark (Local)</option>
+                    <option value="like">Auto-Like (Kind 7, rate-limited)</option>
+                    <option value="repost">Auto-Repost (Kind 6, rate-limited)</option>
+                    <option value="mute">Auto-Mute Author/Keyword</option>
+                    <option value="webhook">Send Webhook Alert (POST)</option>
+                  </select>
+                </label>
+                <input type="text" id="rule-action-value" placeholder="Optional webhook URL or note" />
+              </div>
+              <button type="submit" class="btn-primary btn-sm">+ Add Rule</button>
+            </form>
+          </div>
+
+          <div class="section-card">
+            <h3>Scheduled Post Queue</h3>
+            <form id="schedule-post-form" class="stack-form">
+              <textarea id="schedule-post-content" rows="2" dir="auto" placeholder="Write a Nostr note to publish automatically at a scheduled time..." required></textarea>
+              <div class="inline-form">
+                <input type="datetime-local" id="schedule-post-time" required />
+                <button type="submit" class="btn-primary btn-sm">Schedule Post</button>
+              </div>
+            </form>
+            <div id="scheduled-posts-list" class="rules-list"></div>
+          </div>
+
+          <div class="section-card">
+            <h3>GitHub Repo / Script &amp; Workflow Runner</h3>
+            <p class="muted small">Load a <code>nostr-automation.json</code> manifest or sandboxed JS plugin from any GitHub repo, or trigger a GitHub Actions <code>workflow_dispatch</code>.</p>
+            <div class="stack-form">
+              <div class="inline-form">
+                <input type="url" id="gh-repo-url" placeholder="https://github.com/user/repo (or raw.githubusercontent.com URL)" />
+                <button type="button" id="btn-gh-fetch" class="btn-outline btn-sm">Fetch &amp; Preview</button>
+              </div>
+              <div id="gh-preview-box" class="code-preview hidden">
+                <div class="code-preview-header">
+                  <span id="gh-preview-filename">manifest</span>
+                  <div class="banner-actions">
+                    <button type="button" id="btn-gh-install" class="btn-primary btn-xs">Save &amp; Enable</button>
+                    <button type="button" id="btn-gh-cancel" class="btn-ghost btn-xs">Cancel</button>
+                  </div>
+                </div>
+                <pre><code id="gh-preview-code"></code></pre>
+              </div>
+              <div id="gh-plugins-list" class="rules-list"></div>
+
+              <hr class="divider" />
+              <h4>GitHub Actions Workflow Trigger</h4>
+              <div class="builder-row">
+                <input type="password" id="gh-token-input" placeholder="GitHub PAT (stored only in localStorage)" />
+                <input type="text" id="gh-workflow-target" placeholder="owner/repo/workflow.yml (e.g. me/nostr-bot/sync.yml)" />
+              </div>
+              <div class="inline-form">
+                <input type="text" id="gh-workflow-ref" value="main" placeholder="Branch (main)" />
+                <button type="button" id="btn-gh-save-token" class="btn-outline btn-sm">Save Token</button>
+                <button type="button" id="btn-gh-trigger-workflow" class="btn-primary btn-sm">Trigger Workflow</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="section-card">
+            <div class="section-header-row">
+              <h3>Automation Execution Log</h3>
+              <button id="btn-clear-auto-log" class="btn-ghost btn-xs">Clear</button>
+            </div>
+            <div id="automation-log" class="auto-log"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- VIEW: BOOKMARKS -->
+      <section id="view-bookmarks" class="view-section">
+        <header class="sticky-header">
+          <div class="header-top-row">
+            <h1 class="header-title">Local Bookmarks</h1>
+            <span class="muted small">Private • Stored in localStorage</span>
+          </div>
+        </header>
+        <div id="bookmarks-feed" class="feed-list"></div>
+      </section>
+
+      <!-- VIEW: GITHUB PROJECTS SHOWCASE (Kind 30078 + GitHub API) -->
+      <section id="view-projects" class="view-section">
+        <header class="sticky-header">
+          <div class="header-top-row">
+            <h1 class="header-title">GitHub Projects</h1>
+            <button id="btn-publish-projects-nostr" class="btn-primary btn-xs">Publish to Nostr (Kind 30078)</button>
+          </div>
+        </header>
+        <div class="panel-pad">
+          <div class="section-card">
+            <h3>Import from GitHub</h3>
+            <p class="muted small">Fetch public repositories by username or pin a specific repository URL. Pinned projects sync to your Nostr profile via <code>kind: 30078</code>.</p>
+            <div class="stack-form">
+              <form id="form-gh-fetch-user" class="inline-form">
+                <input type="text" id="input-gh-username" placeholder="GitHub username (e.g. turki013)" required />
+                <button type="submit" class="btn-outline btn-sm">Fetch Repos</button>
+              </form>
+              <form id="form-gh-add-repo" class="inline-form">
+                <input type="url" id="input-gh-repo-url" placeholder="https://github.com/owner/repo" required />
+                <button type="submit" class="btn-primary btn-sm">Pin Repo</button>
+              </form>
+            </div>
+            <div id="gh-fetched-repos-wrap" class="hidden" style="margin-top:14px">
+              <div class="section-header-row">
+                <span class="muted small" id="gh-fetched-label">Fetched Repositories</span>
+                <button type="button" id="btn-gh-pin-top" class="btn-outline btn-xs">Pin Top 6</button>
+              </div>
+              <div id="gh-fetched-repos-list" class="projects-grid"></div>
+            </div>
+          </div>
+
+          <div class="section-card">
+            <div class="section-header-row">
+              <h3>Your Pinned Projects</h3>
+              <span class="muted small" id="pinned-projects-count">0 pinned</span>
+            </div>
+            <div id="my-pinned-projects-list" class="projects-grid"></div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- Right Widgets Panel (Desktop) -->
+    <aside class="sidebar-right" aria-label="Search and discovery widgets">
+      <div class="sidebar-right-inner">
+        <form id="quick-search-form" class="quick-search-box">
+          <svg viewBox="0 0 24 24" class="search-icon"><path d="M10.5 3a7.5 7.5 0 1 0 4.6 13.4l4.7 4.7 1.4-1.4-4.7-4.7A7.5 7.5 0 0 0 10.5 3zm0 2a5.5 5.5 0 1 1 0 11 5.5 5.5 0 0 1 0-11z" fill="currentColor"/></svg>
+          <input type="search" id="quick-search-input" placeholder="Search Nostr..." autocomplete="off" />
+        </form>
+
+        <div class="widget-card">
+          <h3>Your Top Interests</h3>
+          <div id="widget-top-topics" class="topic-pills"></div>
+          <button class="widget-link" data-view="algorithm">Edit Algorithm Weights &rarr;</button>
+        </div>
+
+        <div class="widget-card">
+          <h3>Starter Follow Packs</h3>
+          <div id="widget-starter-packs" class="mini-pack-list"></div>
+          <button class="widget-link" data-view="packs">Browse all packs &rarr;</button>
+        </div>
+
+        <div class="widget-card">
+          <div class="section-header-row" style="margin-bottom:8px">
+            <h3 style="margin:0">Relay Health</h3>
+            <button id="btn-widget-manage-relays" class="widget-link" style="padding:0">Manage</button>
+          </div>
+          <div id="widget-relay-list" class="relay-health-list"></div>
+        </div>
+      </div>
+    </aside>
+  </div>
+
+  <!-- Mobile Floating Compose Button -->
+  <button id="mobile-fab-compose" class="mobile-fab" aria-label="New Post">
+    <svg viewBox="0 0 24 24" width="24" height="24"><path d="M11 11V5h2v6h6v2h-6v6h-2v-6H5v-2h6z" fill="currentColor"/></svg>
+  </button>
+
+  <!-- Mobile Bottom Navigation Bar (5 Clean Icons: Home, Search, Videos, Communities, Profile) -->
+  <nav class="mobile-bottom-nav" aria-label="Mobile navigation">
+    <button class="mob-nav-btn active" data-view="home" aria-label="Home">
+      <svg viewBox="0 0 24 24"><path d="M12 3.2 3 10.6v10.2h6.5v-6.3h5v6.3H21V10.6L12 3.2z" fill="currentColor"/></svg>
+    </button>
+    <button class="mob-nav-btn" data-view="search" aria-label="Search">
+      <svg viewBox="0 0 24 24"><path d="M10.5 3a7.5 7.5 0 1 0 4.6 13.4l4.7 4.7 1.4-1.4-4.7-4.7A7.5 7.5 0 0 0 10.5 3zm0 2a5.5 5.5 0 1 1 0 11 5.5 5.5 0 0 1 0-11z" fill="currentColor"/></svg>
+    </button>
+    <button class="mob-nav-btn" data-view="videos" aria-label="Videos">
+      <svg viewBox="0 0 24 24"><path d="M4 6a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6zm6 2.5v7l6-3.5-6-3.5z" fill="currentColor"/></svg>
+    </button>
+    <button class="mob-nav-btn" data-view="communities" aria-label="Communities">
+      <svg viewBox="0 0 24 24"><path d="M12 2 2 7l10 5 10-5-10-5zm-10 11.5 10 5 10-5-1.6-.8L12 16.9l-8.4-4.2-1.6.8z" fill="currentColor"/></svg>
+    </button>
+    <button class="mob-nav-btn" id="btn-mob-nav-profile" aria-label="Profile">
+      <svg viewBox="0 0 24 24"><path d="M12 12a5 5 0 1 0-5-5 5 5 0 0 0 5 5zm0 2c-4.4 0-8 2.2-8 5v2h16v-2c0-2.8-3.6-5-8-5z" fill="currentColor"/></svg>
+    </button>
+  </nav>
+
+  <!-- MODAL: Onboarding / Account Sign-In -->
+  <div id="modal-auth" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="auth-modal-title">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h2 id="auth-modal-title">Connect to Nostr</h2>
+        <button class="modal-close" data-close-modal="modal-auth">&times;</button>
+      </div>
+      <div class="modal-body">
+        <p class="muted">Zero backend, 100% client-side. Choose how you want to sign events or browse NostrX:</p>
+        <div id="auth-current-status" class="info-card hidden"></div>
+        <button id="btn-auth-nip07" class="btn-primary btn-full">Connect Browser Extension (Alby / nos2x — NIP-07)</button>
+        <div class="auth-divider"><span>OR READ-ONLY MODE</span></div>
+        <form id="form-auth-npub" class="inline-form">
+          <input type="text" id="input-auth-npub" placeholder="Paste npub1... or hex pubkey" />
+          <button type="submit" class="btn-outline btn-sm">Browse</button>
+        </form>
+        <div class="auth-divider"><span>OR LOCAL KEYPAIR</span></div>
+        <form id="form-auth-nsec" class="inline-form">
+          <input type="password" id="input-auth-nsec" placeholder="Paste nsec1... (stored locally only)" />
+          <button type="submit" class="btn-outline btn-sm">Sign In</button>
+        </form>
+        <button id="btn-auth-generate" class="btn-ghost btn-full">Generate New Local Keypair</button>
+        <button id="btn-auth-logout" class="btn-danger-outline btn-full hidden">Sign Out / Clear Local Key</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: Relay Manager -->
+  <div id="modal-relays" class="modal-backdrop hidden" role="dialog" aria-modal="true">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h2>Relay Controls</h2>
+        <button class="modal-close" data-close-modal="modal-relays">&times;</button>
+      </div>
+      <div class="modal-body">
+        <form id="form-add-relay" class="inline-form">
+          <input type="url" id="input-new-relay" placeholder="wss://relay.example.com" required />
+          <button type="submit" class="btn-primary btn-sm">Add</button>
+        </form>
+        <div id="relay-manager-list" class="rules-list"></div>
+        <div class="modal-footer-row">
+          <button id="btn-reset-relays" class="btn-outline btn-xs">Reset Default Relays</button>
+          <button id="btn-reprobe-relays" class="btn-primary btn-xs">Reconnect All</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: Compose / Reply / Community Post (Authentic X/Twitter Mobile Full-Screen Composer) -->
+  <div id="modal-compose" class="modal-backdrop compose-backdrop hidden" role="dialog" aria-modal="true">
+    <div class="modal-card compose-modal-card">
+      <div class="compose-top-bar">
+        <button type="button" class="compose-cancel-btn" data-close-modal="modal-compose">Cancel</button>
+        <span id="compose-modal-title" class="compose-title-desktop">New Post</span>
+        <button type="button" id="btn-modal-publish" class="btn-primary btn-sm compose-post-btn">Post</button>
+      </div>
+
+      <div class="compose-scroll-body">
+        <div id="compose-reply-context" class="reply-context hidden"></div>
+        <div class="compose-author-area">
+          <img id="modal-compose-avatar" class="avatar-md" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Crect width='40' height='40' fill='%23202327'/%3E%3Ccircle cx='20' cy='15' r='7' fill='%2371767b'/%3E%3Cpath d='M8 35c2-7 8-10 12-10s10 3 12 10' fill='%2371767b'/%3E%3C/svg%3E" alt="You" />
+          <div class="compose-input-col">
+            <span id="compose-audience-pill" class="audience-pill">Everyone ▾</span>
+            <textarea id="modal-compose-text" rows="5" dir="auto" placeholder="What's happening?"></textarea>
+          </div>
+        </div>
+
+        <div id="modal-media-url-bar" class="media-attach-controls hidden" style="margin-top:8px">
+          <input type="url" id="modal-compose-media" placeholder="Paste image, video, or YouTube URL..." />
+          <button type="button" id="btn-modal-add-url" class="btn-outline btn-xs">+ Add</button>
+        </div>
+
+        <div id="modal-media-preview" class="media-preview-grid hidden"></div>
+      </div>
+
+      <div class="compose-bottom-dock">
+        <div class="compose-reply-scope">
+          <span>🌐</span>
+          <span id="compose-target-tag">Everyone can reply</span>
+        </div>
+        <div class="compose-icon-bar">
+          <div class="compose-icon-left">
+            <label class="icon-btn-accent" title="Upload Photos / Videos from Gallery">
+              <svg viewBox="0 0 24 24" width="21" height="21"><path d="M19 3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V5a2 2 0 0 0-2-2zm0 16H5V5h14v14zm-5.04-6.71-2.75 3.54-1.96-2.36L6.5 17h11l-3.54-4.71z" fill="currentColor"/></svg>
+              <input type="file" id="modal-media-file" accept="image/*,video/*" multiple hidden />
+            </label>
+            <button type="button" id="btn-modal-toggle-url" class="icon-btn-accent" title="Add Image / Video / YouTube URL">
+              <svg viewBox="0 0 24 24" width="21" height="21"><path d="M3.9 12c0-1.71 1.39-3.1 3.1-3.1h4V7H7a5 5 0 0 0 0 10h4v-1.9H7c-1.71 0-3.1-1.39-3.1-3.1zM8 13h8v-2H8v2zm9-6h-4v1.9h4c1.71 0 3.1 1.39 3.1 3.1s-1.39 3.1-3.1 3.1h-4V17h4a5 5 0 0 0 0-10z" fill="currentColor"/></svg>
+            </button>
+            <button type="button" id="btn-modal-insert-code" class="icon-btn-accent" title="Insert Code Block">
+              <svg viewBox="0 0 24 24" width="21" height="21"><path d="M8.7 15.9 4.8 12l3.9-3.9L7.3 6.7 2 12l5.3 5.3 1.4-1.4zm6.6 0 3.9-3.9-3.9-3.9 1.4-1.4L22 12l-5.3 5.3-1.4-1.4z" fill="currentColor"/></svg>
+            </button>
+          </div>
+          <span id="modal-char-count" class="muted small"></span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: Create Follow Pack -->
+  <div id="modal-create-pack" class="modal-backdrop hidden" role="dialog" aria-modal="true">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h2>Create Follow Pack (NIP-51)</h2>
+        <button class="modal-close" data-close-modal="modal-create-pack">&times;</button>
+      </div>
+      <div class="modal-body">
+        <form id="form-create-pack" class="stack-form">
+          <input type="text" id="pack-title-input" placeholder="Pack Title (e.g. Rust &amp; Systems Builders)" required />
+          <input type="text" id="pack-desc-input" placeholder="Short description..." required />
+          <textarea id="pack-pubkeys-input" rows="4" placeholder="Paste npub1... or hex pubkeys (one per line or comma-separated)" required></textarea>
+          <div class="modal-footer-row">
+            <button type="button" id="btn-export-pack-json" class="btn-outline btn-sm">Export JSON</button>
+            <button type="submit" class="btn-primary btn-sm">Publish Pack (Kind 39089)</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: Create NIP-72 Community (Kind 34550) -->
+  <div id="modal-create-community" class="modal-backdrop hidden" role="dialog" aria-modal="true">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h2>Create Community (NIP-72)</h2>
+        <button class="modal-close" data-close-modal="modal-create-community">&times;</button>
+      </div>
+      <div class="modal-body">
+        <form id="form-create-community" class="stack-form">
+          <input type="text" id="comm-slug-input" placeholder="Community ID / d-tag slug (e.g. local-ai-builders)" required />
+          <input type="text" id="comm-name-input" placeholder="Display Name (e.g. Local AI Builders)" required />
+          <textarea id="comm-desc-input" rows="3" placeholder="Description of this community..." required></textarea>
+          <input type="url" id="comm-image-input" placeholder="Cover Image / Banner URL (optional)" />
+          <textarea id="comm-rules-input" rows="2" placeholder="Community rules (optional)"></textarea>
+          <textarea id="comm-mods-input" rows="2" placeholder="Moderator npubs or hex pubkeys (optional — you are added automatically)"></textarea>
+          <div class="modal-footer-row">
+            <span class="muted small">Publishes Kind 34550 to relays</span>
+            <button type="submit" class="btn-primary btn-sm">Create Community</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: Edit Profile (Kind 0 + NIP-39 GitHub) -->
+  <div id="modal-edit-profile" class="modal-backdrop hidden" role="dialog" aria-modal="true">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h2>Edit Profile (Kind 0)</h2>
+        <button class="modal-close" data-close-modal="modal-edit-profile">&times;</button>
+      </div>
+      <div class="modal-body">
+        <div class="edit-profile-preview">
+          <div id="edit-banner-preview" class="edit-banner-box"></div>
+          <img id="edit-avatar-preview" class="avatar-lg edit-avatar-overlap" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Crect width='40' height='40' fill='%23202327'/%3E%3Ccircle cx='20' cy='15' r='7' fill='%2371767b'/%3E%3Cpath d='M8 35c2-7 8-10 12-10s10 3 12 10' fill='%2371767b'/%3E%3C/svg%3E" alt="Avatar preview" />
+        </div>
+        <form id="form-edit-profile" class="stack-form">
+          <label class="field-label">Display Name
+            <input type="text" id="edit-prof-name" placeholder="Your display name" required />
+          </label>
+          <label class="field-label">Bio / About
+            <textarea id="edit-prof-about" rows="3" dir="auto" placeholder="Tell Nostr about yourself..."></textarea>
+          </label>
+          <label class="field-label">Avatar URL (picture)
+            <input type="url" id="edit-prof-picture" placeholder="https://..." />
+          </label>
+          <label class="field-label">Banner Image URL (banner)
+            <input type="url" id="edit-prof-banner" placeholder="https://..." />
+          </label>
+          <div class="builder-row">
+            <label class="field-label">Website
+              <input type="url" id="edit-prof-website" placeholder="https://yoursite.dev" />
+            </label>
+            <label class="field-label">NIP-05 Identifier
+              <input type="text" id="edit-prof-nip05" placeholder="name@domain.com" />
+            </label>
+          </div>
+          <label class="field-label">GitHub Username (NIP-39 Identity)
+            <input type="text" id="edit-prof-github" placeholder="e.g. turki013" />
+          </label>
+          <div class="modal-footer-row">
+            <span class="muted small">Publishes Kind 0 to relays</span>
+            <button type="submit" class="btn-primary btn-sm">Save &amp; Publish</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: Muted & Blocked Manager -->
+  <div id="modal-muted-blocked" class="modal-backdrop hidden" role="dialog" aria-modal="true">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h2>Muted &amp; Blocked</h2>
+        <button class="modal-close" data-close-modal="modal-muted-blocked">&times;</button>
+      </div>
+      <div class="modal-body">
+        <div>
+          <h4 style="margin:0 0 8px">Muted / Blocked Users</h4>
+          <div id="modal-blocked-users-list" class="rules-list"></div>
+        </div>
+        <hr class="divider" />
+        <div>
+          <h4 style="margin:0 0 8px">Muted Words &amp; Regex</h4>
+          <div id="modal-muted-words-list" class="tag-cloud"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: Full-Screen Image Lightbox -->
+  <div id="modal-lightbox" class="lightbox-backdrop hidden" role="dialog" aria-modal="true" aria-label="Image viewer">
+    <div class="lightbox-toolbar">
+      <button id="btn-lightbox-zoom" class="btn-outline btn-xs">Zoom</button>
+      <a id="lightbox-open-original" href="#" target="_blank" rel="noopener noreferrer" class="btn-outline btn-xs">Open Original ↗</a>
+      <button id="btn-lightbox-close" class="icon-btn" aria-label="Close">&times;</button>
+    </div>
+    <div class="lightbox-stage" id="lightbox-stage">
+      <img id="lightbox-img" class="lightbox-img" src="" alt="Full screen preview" />
+    </div>
+  </div>
+
+  <!-- Toast Container -->
+  <div id="toast-container" class="toast-container" aria-live="polite"></div>
+
+  <script type="module" src="./js/ui.js"></script>
+</body>
+</html>
